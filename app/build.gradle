@@ -1,0 +1,20 @@
+plugins { id "com.android.application" }
+android {
+    namespace "dev.local.sidekeymark"
+    compileSdk 34
+    defaultConfig {
+        applicationId "dev.local.sidekeymark"
+        minSdk 28
+        targetSdk 34
+        versionCode 1
+        versionName "0.1"
+    }
+    // Optional: reuse the key made by build.sh so both builds install over each other.
+    // Without it, Android Studio signs with its own debug key.
+    def localKey = rootProject.file("test-signing.jks")
+    if (localKey.exists()) {
+        signingConfigs {
+            debug { storeFile localKey; storePassword "android"; keyAlias "test"; keyPassword "android" }
+        }
+    }
+}

@@ -1,0 +1,10 @@
+# Signing keys never belong in the repo
+*.jks
+*.keystore
+*.apk
+out/
+build/
+.gradle/
+.idea/
+*.iml
+local.properties

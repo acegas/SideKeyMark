@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Side Key Mark</string>
+    <string name="service_desc">Shows a small mark beside the side key when an app asks for your fingerprint. It checks which windows are open. It does not store what is written in them, and it has no internet access.</string>
+</resources>
