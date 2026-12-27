@@ -95,3 +95,7 @@ signed with the same key. Do not commit it.
 - **Idea, direction and testing on the phone:** [@acegas](https://github.com/acegas)
 
 This is a personal project. It is not affiliated with or endorsed by Samsung, Google or Anthropic.
+
+## License
+
+[MIT](LICENSE)
