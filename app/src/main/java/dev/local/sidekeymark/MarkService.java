@@ -19,12 +19,22 @@ import java.util.List;
 public class MarkService extends AccessibilityService
         implements DisplayManager.DisplayListener, SharedPreferences.OnSharedPreferenceChangeListener {
     private static final long BRIEF_MS = 3000;
+    /** Look again after a window opens: its contents can arrive after the event does. */
+    private static final long[] RESCAN_MS = {250, 800};
+    private static final String SYSTEM_UI = "com.android.systemui";
+    private static final String PROMPT_ICON = SYSTEM_UI + ":id/biometric_icon";
     static boolean running;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final PromptTracker tracker = new PromptTracker();
     private final Runnable refresh = new Runnable() {
         @Override public void run() { update(); }
+    };
+    private final Runnable rescan = new Runnable() {
+        @Override public void run() {
+            if (!locked()) tracker.onWindows(SystemClock.uptimeMillis(), scan());
+            update();
+        }
     };
     private WindowManager wm;
     private MarkView mark;
@@ -52,13 +62,15 @@ public class MarkService extends AccessibilityService
                     || pkg.contains("inputmethod") || pkg.contains("honeyboard");
             tracker.onWindowState(now, match, neutral);
             note((match ? "MATCH " : "") + pkg + " / " + cls);
-            if (!neutral && !match && !pkg.equals("com.android.systemui") && !pkg.equals(lastApp)) {
+            if (!neutral && !match && !pkg.equals(SYSTEM_UI) && !pkg.equals(lastApp)) {
                 lastApp = pkg;
                 briefUntil = now + BRIEF_MS;
             }
         }
         tracker.onWindows(now, scan());
         update();
+        handler.removeCallbacks(rescan);
+        if (!tracker.isOpen()) for (long ms : RESCAN_MS) handler.postDelayed(rescan, ms);
     }
 
     /** True if any open window looks like a fingerprint prompt. */
@@ -67,12 +79,19 @@ public class MarkService extends AccessibilityService
         for (AccessibilityWindowInfo w : windows) {
             if (w.getType() == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY) continue;
             String title = title(w), pkg = "";
+            boolean icon = false;
             if (w.getType() == AccessibilityWindowInfo.TYPE_SYSTEM) {
                 AccessibilityNodeInfo root = w.getRoot();
-                if (root != null) pkg = str(root.getPackageName());
+                if (root != null) {
+                    pkg = str(root.getPackageName());
+                    // Stock Android titles the prompt with the app's own words, so look for its icon instead.
+                    icon = w.isFocused() && pkg.equals(SYSTEM_UI)
+                            && !root.findAccessibilityNodeInfosByViewId(PROMPT_ICON).isEmpty();
+                }
             }
-            if (PromptTracker.matches(pkg, "", title, "")) {
-                note("WINDOW " + pkg + " / \"" + title + "\"");
+            if (icon || PromptTracker.matches(pkg, "", title, "")) {
+                // On stock Android the title is on-screen text, so it stays out of the log.
+                note("WINDOW " + pkg + (pkg.equals(SYSTEM_UI) ? " / prompt" : " / \"" + title + "\""));
                 return true;
             }
         }
@@ -187,6 +206,7 @@ public class MarkService extends AccessibilityService
     @Override public void onDestroy() {
         running = false;
         handler.removeCallbacks(refresh);
+        handler.removeCallbacks(rescan);
         hide();
         ((DisplayManager) getSystemService(DISPLAY_SERVICE)).unregisterDisplayListener(this);
         Store.prefs(this).unregisterOnSharedPreferenceChangeListener(this);

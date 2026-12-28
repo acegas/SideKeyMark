@@ -23,7 +23,7 @@ opens, and removes it when the prompt closes.
 
 ## Status
 
-Early version (0.3). Version 0.1 was tried on one phone, a Samsung Galaxy Z Fold 8. The changes
+Early version (0.4). Version 0.1 was tried on one phone, a Samsung Galaxy Z Fold 8. The changes
 since then have been tried in the Android emulator, but not on a phone yet. It needs Android 9 or later.
 It may work on other phones with a side-mounted sensor, but that is untested.
 
@@ -35,8 +35,8 @@ or [build it yourself](#build). Then:
 1. Open the APK on the phone and allow the install. On Samsung phones, Auto Blocker may stop it.
    If you turn Auto Blocker off, turn it back on afterward.
 2. Open the app, tap **Turn on the service**, and turn on the Side Key Mark accessibility service.
-3. If the switch is grayed out, go to **Settings > Apps > Side Key Mark > ⋮ > Allow restricted
-   settings**, then try again.
+3. If Android says **App was denied access** or the switch is grayed out, go to **Settings > Apps >
+   Side Key Mark > ⋮ > Allow restricted settings**, then try again. The app has a shortcut to that page.
 4. Tap **Place the mark**, drag the mark beside the side key, and tap **Done**. On a foldable, the app then asks you
    to fold or unfold the phone and place the mark on the other screen too.
 5. Pick a style and color under **Mark style**.
@@ -62,6 +62,8 @@ app uses it for two things, noticing that a fingerprint prompt has opened and dr
 
 - It looks at the names of open windows, and checks window announcements for the word
   "fingerprint" (or "huella", for phones in Spanish).
+- In Android's own system windows, it checks whether the fingerprint icon is there. It does not read
+  the prompt's text.
 - It keeps a log on the phone of app, class and system window names, so missed prompts can be
   diagnosed. It does not log on-screen text. You can clear the log in the app.
 - It never sees your fingerprint. Android handles that.
@@ -69,9 +71,8 @@ app uses it for two things, noticing that a fingerprint prompt has opened and dr
 
 ## Known limits
 
-- **Stock Android:** the mark does not appear for the standard fingerprint prompt in the Android 15
-  emulator, so other phones without Samsung's software may be affected too. Android names that window
-  after the app's own title, which the app does not recognize yet.
+- Standard prompts have been checked on stock Android 15. Other Android versions may name things
+  differently.
 - Apps that draw their own fingerprint screen may not be detected.
 - Some banking apps may object to any accessibility service from outside the Play Store. Turn the
   service off while you use them.

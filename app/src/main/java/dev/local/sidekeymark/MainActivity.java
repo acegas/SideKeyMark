@@ -9,6 +9,8 @@ import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.hardware.biometrics.BiometricPrompt;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.CancellationSignal;
 import android.provider.Settings;
@@ -28,6 +30,7 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
     private Ui ui;
     private TextView pill, status, log, showLog;
     private Step service, place;
+    private View blocked;
     private boolean logOpen;
 
     @Override protected void onCreate(Bundle b) {
@@ -93,6 +96,8 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
                 startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
             }
         });
+        blocked = blockedHelp();
+        card.addView(blocked, ui.wide(4));
         place = new Step(card, "2", "Place the mark", new View.OnClickListener() {
             @Override public void onClick(View v) {
                 startActivity(new Intent(MainActivity.this, PlaceActivity.class));
@@ -102,6 +107,24 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
             @Override public void onClick(View v) { testPrompt(); }
         }).set(false, "Opens a real fingerprint prompt");
         return card;
+    }
+
+    /** Android 13 and later refuse accessibility access to apps from outside the Play Store at first. */
+    private View blockedHelp() {
+        LinearLayout box = ui.column();
+        box.setBackground(ui.shape(R.color.neutral, 10, 0));
+        box.setPadding(ui.px(14), ui.px(12), ui.px(14), ui.px(4));
+        box.addView(ui.text("If Android says access was denied", 15, 600, R.color.ink));
+        box.addView(ui.text("Android blocks this for apps from outside the Play Store until you allow it:\n"
+                + "1. Open the app settings below\n2. Tap ⋮ at the top right, then Allow restricted settings\n"
+                + "3. Come back and turn on the service", 15, 400, R.color.muted), ui.wide(4));
+        box.addView(ui.button("Open app settings", false, new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", getPackageName(), null)));
+            }
+        }), ui.wide(4));
+        return box;
     }
 
     private View look() {
@@ -245,6 +268,7 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
         status.setText(!on ? "Turn on the service to start" : !here ? "Next, place the mark"
                 : other ? "One screen placed, one to go" : "Ready for the next fingerprint prompt");
         service.set(on, on ? "On" : "Off. Opens Accessibility settings");
+        blocked.setVisibility(!on && Build.VERSION.SDK_INT >= 33 ? View.VISIBLE : View.GONE);
         place.set(here && !other, !here ? "Not placed on this screen yet"
                 : other ? "Fold or unfold the phone, then tap here" : "Placed. Tap to move it");
         String lines = Store.prefs(this).getString(Store.LOG, "");
