@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The same in light and dark -->
+    <color name="dark">#15171C</color>
+    <color name="brand">#FF7A1A</color>
+    <color name="preview">#4A5261</color>
+    <!-- Light; values-night has the dark set -->
+    <color name="bg">#F7F8FA</color>
+    <color name="card">#FFFFFF</color>
+    <color name="ink">#16191F</color>
+    <color name="muted">#626975</color>
+    <color name="border">#E5E7EB</color>
+    <color name="track">#D9DEE8</color>
+    <color name="neutral">#F0F2F5</color>
+    <color name="link">#1446A8</color>
+    <color name="good">#1E7A46</color>
+    <color name="good_bg">#E5F3EA</color>
+    <color name="good_fg">#17613A</color>
+    <color name="watch_bg">#FBEDE4</color>
+    <color name="watch_fg">#8F3A0E</color>
+</resources>

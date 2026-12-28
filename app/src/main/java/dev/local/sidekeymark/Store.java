@@ -32,9 +32,28 @@ final class Store {
                           : new int[]{r, m.widthPixels, m.heightPixels};
     }
 
-    private static String key(int[] s) { return "spot_" + s[1] + "x" + s[2]; }
+    /** Names a screen by its size, whichever way up it is held. */
+    static String key(int[] s) { return "spot_" + s[1] + "x" + s[2]; }
 
     static boolean placed(Context c, int[] s) { return prefs(c).contains(key(s) + "_edge"); }
+
+    /** How many different screens have a saved spot. */
+    private static int placedCount(Context c) {
+        int n = 0;
+        for (String k : prefs(c).getAll().keySet()) if (k.startsWith("spot_") && k.endsWith("_edge")) n++;
+        return n;
+    }
+
+    /** True if this phone folds and no screen but this one has been set up. */
+    static boolean needsOtherScreen(Context c, int[] s) {
+        return c.getPackageManager().hasSystemFeature("android.hardware.sensor.hinge_angle")
+                && placedCount(c) == (placed(c, s) ? 1 : 0);
+    }
+
+    /** Accept the spot the mark is at now, even if it was never dragged. */
+    static void keep(Context c, int[] s) {
+        save(c, s, prefs(c).getInt(key(s) + "_edge", Geometry.RIGHT), prefs(c).getFloat(key(s) + "_f", 0.4f));
+    }
 
     static void save(Context c, int[] s, int edge, float fraction) {
         prefs(c).edit().putInt(key(s) + "_edge", edge).putFloat(key(s) + "_f", fraction).apply();

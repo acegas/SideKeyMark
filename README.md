@@ -9,11 +9,13 @@ opens, and removes it when the prompt closes.
 
 ![The mark stays beside the side key as the phone rotates](docs/rotation.svg)
 
+![The app on an unfolded phone](docs/app.png)
+
 ## Features
 
 - Appears only when a fingerprint prompt is open
 - Follows the key in all four rotations
-- Remembers a separate position for the cover screen and the main screen
+- Remembers a separate position for the cover screen and the main screen, and walks you through both
 - Six styles and five colors to choose from (see [Styles](#styles))
 - Ignores touches, so it never blocks what is under it
 - Can also show for 3 seconds after you switch apps or rotate (off by default)
@@ -21,8 +23,8 @@ opens, and removes it when the prompt closes.
 
 ## Status
 
-Early version (0.2). Version 0.1 was tried on one phone, a Samsung Galaxy Z Fold 8. The styles added
-in 0.2 have been tried in the Android emulator, but not on a phone yet. It needs Android 9 or later.
+Early version (0.3). Version 0.1 was tried on one phone, a Samsung Galaxy Z Fold 8. The changes
+since then have been tried in the Android emulator, but not on a phone yet. It needs Android 9 or later.
 It may work on other phones with a side-mounted sensor, but that is untested.
 
 ## Install
@@ -32,16 +34,17 @@ or [build it yourself](#build). Then:
 
 1. Open the APK on the phone and allow the install. On Samsung phones, Auto Blocker may stop it.
    If you turn Auto Blocker off, turn it back on afterward.
-2. Open the app, tap **1**, and turn on the Side Key Mark accessibility service.
+2. Open the app, tap **Turn on the service**, and turn on the Side Key Mark accessibility service.
 3. If the switch is grayed out, go to **Settings > Apps > Side Key Mark > ⋮ > Allow restricted
    settings**, then try again.
-4. Tap **2** and drag the mark beside the side key. On a foldable, do this once folded and once unfolded.
-5. Pick a style and color under **How the mark looks**.
-6. Tap **3** to try it with a real fingerprint prompt.
+4. Tap **Place the mark**, drag the mark beside the side key, and tap **Done**. On a foldable, the app then asks you
+   to fold or unfold the phone and place the mark on the other screen too.
+5. Pick a style and color under **Mark style**.
+6. Tap **Test it** to try it with a real fingerprint prompt.
 
 ## Styles
 
-Pick one in the app under **How the mark looks**. Each preview moves the way the real mark does.
+Pick one in the app under **Mark style**. Each preview moves the way the real mark does.
 
 | Style | What it does | Inspired by |
 | --- | --- | --- |
@@ -51,8 +54,6 @@ Pick one in the app under **How the mark looks**. Each preview moves the way the
 | Edge glow | A soft light at the edge | Siri's edge glow |
 | Fingerprint | A tab with a fingerprint on it | Android's own side-sensor indicator |
 | Arrows | Two arrows pointing at the key | |
-
-![The six styles and five colors in the app](docs/styles.png)
 
 ## Privacy
 
@@ -76,7 +77,7 @@ app uses it for two things, noticing that a fingerprint prompt has opened and dr
   service off while you use them.
 - Changing the screen resolution means placing the mark again.
 
-**If a prompt is missed:** open the app right afterward, tap **Copy log**, and look for the line
+**If a prompt is missed:** open the app right afterward, tap **Copy** under **Log**, and look for the line
 naming the prompt's window. Add that name to `PromptTracker.matches()`. Check the log for app names
 you would rather not share before posting it in an issue.
 
@@ -107,6 +108,7 @@ installing the other.
 | `Geometry` | Converts the key's fixed position into screen coordinates for each rotation |
 | `MarkView` | Draws each style and runs its animation |
 | `StylePicker` | The style previews and colors |
+| `Ui` | Shared type, cards and buttons, in light and dark |
 | `PlaceActivity` | Drag-to-place screen |
 | `MainActivity` | Setup, test prompt, options and log |
 | `Store` | Saved positions, settings and the log |
@@ -123,4 +125,5 @@ This is a personal project. It is not affiliated with or endorsed by Samsung, Go
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The bundled [Instrument Sans](https://github.com/Instrument/instrument-sans) font is
+under the [SIL Open Font License](app/src/main/assets/fonts/OFL.txt).
