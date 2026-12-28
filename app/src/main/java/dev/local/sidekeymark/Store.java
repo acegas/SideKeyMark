@@ -11,7 +11,8 @@ import java.util.Locale;
 
 /** Settings, the saved spot for each screen, and the on-device log. */
 final class Store {
-    static final String BRIEF = "brief", ALWAYS = "always", LOG = "log";
+    static final String BRIEF = "brief", ALWAYS = "always", LOG = "log",
+            STYLE = "style", COLOR = "color";
     private static final int LOG_MAX = 16000;
 
     private Store() {}
@@ -39,11 +40,22 @@ final class Store {
         prefs(c).edit().putInt(key(s) + "_edge", edge).putFloat(key(s) + "_f", fraction).apply();
     }
 
-    static int[] rect(Context c, int[] s) {
+    static int style(Context c) { return pick(c, STYLE, MarkView.STYLES.length); }
+
+    static int color(Context c) { return pick(c, COLOR, MarkView.COLORS.length); }
+
+    private static int pick(Context c, String key, int count) {
+        int v = prefs(c).getInt(key, 0);
+        return v >= 0 && v < count ? v : 0;
+    }
+
+    /** {left, top, width, height, screen edge, key position along the mark} for the chosen style. */
+    static int[] layout(Context c, int[] s) {
+        int[] size = MarkView.SIZE[style(c)];
         float dp = c.getResources().getDisplayMetrics().density;
-        return Geometry.rect(prefs(c).getInt(key(s) + "_edge", Geometry.RIGHT),
+        return Geometry.layout(prefs(c).getInt(key(s) + "_edge", Geometry.RIGHT),
                 prefs(c).getFloat(key(s) + "_f", 0.4f), s[0], s[1], s[2],
-                Math.round(72 * dp), Math.round(8 * dp));
+                Math.round(size[0] * dp), Math.round(size[1] * dp), Math.round(72 * dp));
     }
 
     static void log(Context c, String line) {

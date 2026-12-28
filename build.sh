@@ -7,7 +7,7 @@ JAR=/usr/lib/android-sdk/platforms/android-23/android.jar
 SRC=app/src/main; O=out; rm -rf $O; mkdir -p $O/gen $O/cls $O/stub $O/test
 sed 's|<manifest |<manifest package="dev.local.sidekeymark" |' $SRC/AndroidManifest.xml > $O/AndroidManifest.xml
 aapt package -f -0 arsc -M $O/AndroidManifest.xml -S $SRC/res -I $JAR -J $O/gen -F $O/raw.apk \
-  --min-sdk-version 28 --target-sdk-version 34 --version-code 1 --version-name 0.1
+  --min-sdk-version 28 --target-sdk-version 34 --version-code 2 --version-name 0.2
 javac -nowarn -source 8 -target 8 -bootclasspath $JAR -d $O/stub $(find stubs -name '*.java')
 javac -nowarn -source 8 -target 8 -bootclasspath $JAR -cp $O/stub -d $O/cls $(find $SRC/java $O/gen -name '*.java')
 javac -cp $O/cls -d $O/test test/LogicTest.java

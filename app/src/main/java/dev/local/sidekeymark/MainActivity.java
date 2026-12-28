@@ -44,6 +44,8 @@ public class MainActivity extends Activity {
         button("3. Test with a fingerprint prompt", new View.OnClickListener() {
             @Override public void onClick(View v) { testPrompt(); }
         });
+        text("\nHow the mark looks", 17);
+        list.addView(new StylePicker(this));
         check("Also show for 3 seconds after switching apps or rotating", Store.BRIEF);
         check("Always show (for testing)", Store.ALWAYS);
 

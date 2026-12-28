@@ -34,7 +34,7 @@ public class PlaceActivity extends Activity {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         TextView t = new TextView(this);
-        t.setText("Drag until the orange mark sits beside the side key.\n\n"
+        t.setText("Drag until the mark sits beside the side key.\n\n"
                 + "Then rotate the phone: the mark should stay beside the key.\n\n"
                 + "Do this once folded and once unfolded.");
         t.setTextColor(0xFFFFFFFF);
@@ -80,10 +80,11 @@ public class PlaceActivity extends Activity {
         }
 
         @Override protected void onDraw(Canvas canvas) {
-            int[] r = Store.rect(getContext(), Store.screen(getContext()));
+            int[] r = Store.layout(getContext(), Store.screen(getContext()));
             getLocationOnScreen(at);
-            float l = r[0] - at[0], t = r[1] - at[1];
-            MarkView.draw(canvas, paint, l, t, l + r[2], t + r[3]);
+            canvas.translate(r[0] - at[0], r[1] - at[1]);
+            MarkView.draw(canvas, paint, Store.style(getContext()), MarkView.COLORS[Store.color(getContext())],
+                    r[4], r[5], r[2], r[3], getResources().getDisplayMetrics().density, 1f);
         }
     }
 }

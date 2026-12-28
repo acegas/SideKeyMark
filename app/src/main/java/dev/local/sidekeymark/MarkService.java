@@ -1,8 +1,6 @@
 package dev.local.sidekeymark;
 
 import android.accessibilityservice.AccessibilityService;
-import android.animation.ObjectAnimator;
-import android.animation.ValueAnimator;
 import android.app.KeyguardManager;
 import android.content.SharedPreferences;
 import android.graphics.PixelFormat;
@@ -30,7 +28,6 @@ public class MarkService extends AccessibilityService
     };
     private WindowManager wm;
     private MarkView mark;
-    private ObjectAnimator pulse;
     private long briefUntil;
     private String lastApp = "", lastScreen = "", lastLog = "";
     private boolean wasOpen;
@@ -121,7 +118,7 @@ public class MarkService extends AccessibilityService
     }
 
     private void show(boolean pulsing) {
-        int[] r = Store.rect(this, Store.screen(this));
+        int[] r = Store.layout(this, Store.screen(this));
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(r[2], r[3], r[0], r[1],
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
@@ -144,16 +141,10 @@ public class MarkService extends AccessibilityService
             note("could not draw: " + ex);
             return;
         }
-        if (pulsing && pulse == null) {
-            pulse = ObjectAnimator.ofFloat(mark, "alpha", 1f, 0.35f);
-            pulse.setDuration(450);
-            pulse.setRepeatMode(ValueAnimator.REVERSE);
-            pulse.setRepeatCount(ValueAnimator.INFINITE);
-            pulse.start();
-        } else if (!pulsing) {
-            stopPulse();
-            mark.setAlpha(0.7f);
-        }
+        mark.set(Store.style(this), MarkView.COLORS[Store.color(this)], r[4], r[5],
+                getResources().getDisplayMetrics().density);
+        mark.setPulsing(pulsing);
+        mark.setAlpha(pulsing ? 1f : 0.7f);
     }
 
     /** Position from the true screen corner, not from below the status bar or camera cutout. */
@@ -166,12 +157,7 @@ public class MarkService extends AccessibilityService
         }
     }
 
-    private void stopPulse() {
-        if (pulse != null) { pulse.cancel(); pulse = null; }
-    }
-
     private void hide() {
-        stopPulse();
         if (mark != null) {
             try { wm.removeViewImmediate(mark); } catch (RuntimeException ignored) { }
             mark = null;
