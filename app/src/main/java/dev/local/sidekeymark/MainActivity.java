@@ -3,16 +3,12 @@ package dev.local.sidekeymark;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
-import android.hardware.biometrics.BiometricPrompt;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.CancellationSignal;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
@@ -23,7 +19,6 @@ import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
-import java.util.concurrent.Executor;
 
 public class MainActivity extends Activity implements SharedPreferences.OnSharedPreferenceChangeListener {
     private static final int TWO_COLUMNS_DP = 600;
@@ -35,16 +30,17 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        if (Store.needsOnboarding(this)) {
+            startActivity(new Intent(this, OnboardingActivity.class));
+            finish();
+            return;
+        }
         ui = new Ui(this);
         build();
     }
 
     private void build() {
-        boolean night = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
-                == Configuration.UI_MODE_NIGHT_YES;
-        getWindow().getDecorView().setSystemUiVisibility(night ? 0
-                : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | 0x10); // dark clock and gesture bar on a light page
-
+        ui.lightBars(this);
         LinearLayout page = ui.column();
         page.addView(header());
         boolean wide = getResources().getConfiguration().screenWidthDp >= TWO_COLUMNS_DP;
@@ -96,7 +92,7 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
                 startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
             }
         });
-        blocked = blockedHelp();
+        blocked = ui.blockedHelp();
         card.addView(blocked, ui.wide(4));
         place = new Step(card, "2", "Place the mark", new View.OnClickListener() {
             @Override public void onClick(View v) {
@@ -104,27 +100,16 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
             }
         });
         new Step(card, "3", "Test it", new View.OnClickListener() {
-            @Override public void onClick(View v) { testPrompt(); }
+            @Override public void onClick(View v) { TestPrompt.show(MainActivity.this, null); }
         }).set(false, "Opens a real fingerprint prompt");
-        return card;
-    }
-
-    /** Android 13 and later refuse accessibility access to apps from outside the Play Store at first. */
-    private View blockedHelp() {
-        LinearLayout box = ui.column();
-        box.setBackground(ui.shape(R.color.neutral, 10, 0));
-        box.setPadding(ui.px(14), ui.px(12), ui.px(14), ui.px(4));
-        box.addView(ui.text("If Android says access was denied", 15, 600, R.color.ink));
-        box.addView(ui.text("Android blocks this for apps from outside the Play Store until you allow it:\n"
-                + "1. Open the app settings below\n2. Tap ⋮ at the top right, then Allow restricted settings\n"
-                + "3. Come back and turn on the service", 15, 400, R.color.muted), ui.wide(4));
-        box.addView(ui.button("Open app settings", false, new View.OnClickListener() {
+        card.addView(ui.button("See the walkthrough again", false, new View.OnClickListener() {
             @Override public void onClick(View v) {
-                startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                        Uri.fromParts("package", getPackageName(), null)));
+                Store.setStep(MainActivity.this, 0);
+                startActivity(new Intent(MainActivity.this, OnboardingActivity.class));
+                finish();
             }
         }), ui.wide(4));
-        return box;
+        return card;
     }
 
     private View look() {
@@ -275,31 +260,6 @@ public class MainActivity extends Activity implements SharedPreferences.OnShared
         log.setText(lines.isEmpty() ? "Nothing logged yet" : lines);
         log.setVisibility(logOpen ? View.VISIBLE : View.GONE);
         showLog.setText(logOpen ? "Hide" : "Show");
-    }
-
-    private void testPrompt() {
-        final Executor main = new Executor() {
-            @Override public void execute(Runnable r) { runOnUiThread(r); }
-        };
-        try {
-            new BiometricPrompt.Builder(this)
-                    .setTitle("Test prompt")
-                    .setSubtitle("The mark should be flashing beside the side key")
-                    .setNegativeButton("Close", main, new DialogInterface.OnClickListener() {
-                        @Override public void onClick(DialogInterface d, int w) { }
-                    })
-                    .build()
-                    .authenticate(new CancellationSignal(), main, new BiometricPrompt.AuthenticationCallback() {
-                        @Override public void onAuthenticationError(int code, CharSequence msg) {
-                            toast(String.valueOf(msg));
-                        }
-                        @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult r) {
-                            toast("Fingerprint accepted");
-                        }
-                    });
-        } catch (RuntimeException ex) {
-            toast("Could not open a prompt: " + ex.getMessage());
-        }
     }
 
     private void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); }

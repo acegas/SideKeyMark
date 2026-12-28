@@ -13,6 +13,7 @@ import java.util.Locale;
 final class Store {
     static final String BRIEF = "brief", ALWAYS = "always", LOG = "log",
             STYLE = "style", COLOR = "color";
+    private static final String STEP = "setup_step", SETUP_DONE = "setup_done";
     private static final int LOG_MAX = 16000;
 
     private Store() {}
@@ -76,6 +77,18 @@ final class Store {
                 prefs(c).getFloat(key(s) + "_f", 0.4f), s[0], s[1], s[2],
                 Math.round(size[0] * dp), Math.round(size[1] * dp), Math.round(72 * dp));
     }
+
+    /** New here: not finished the walkthrough, and not already set up by an older version. */
+    static boolean needsOnboarding(Context c) {
+        SharedPreferences p = prefs(c);
+        return p.contains(STEP) || !p.getBoolean(SETUP_DONE, false) && placedCount(c) == 0;
+    }
+
+    static int step(Context c) { return prefs(c).getInt(STEP, 0); }
+
+    static void setStep(Context c, int step) { prefs(c).edit().putInt(STEP, step).apply(); }
+
+    static void finishOnboarding(Context c) { prefs(c).edit().remove(STEP).putBoolean(SETUP_DONE, true).apply(); }
 
     static void log(Context c, String line) {
         String old = prefs(c).getString(LOG, "");

@@ -23,8 +23,9 @@ opens, and removes it when the prompt closes.
 
 ## Status
 
-Early version (0.4). Version 0.1 was tried on one phone, a Samsung Galaxy Z Fold 8. The changes
-since then have been tried in the Android emulator, but not on a phone yet. It needs Android 9 or later.
+Early version (0.5). Version 0.1 was tried on a Samsung Galaxy Z Fold 8, and a later version works on a
+second phone. The setup walkthrough, new in 0.5, has been tried in the Android emulator. It needs
+Android 9 or later.
 It may work on other phones with a side-mounted sensor, but that is untested.
 
 ## Install
@@ -34,13 +35,13 @@ or [build it yourself](#build). Then:
 
 1. Open the APK on the phone and allow the install. On Samsung phones, Auto Blocker may stop it.
    If you turn Auto Blocker off, turn it back on afterward.
-2. Open the app, tap **Turn on the service**, and turn on the Side Key Mark accessibility service.
+2. Open the app and follow the walkthrough. It helps you turn on the accessibility service, place the
+   mark beside the side key, pick a style and try it with a real fingerprint prompt. On a foldable, it
+   asks you to fold or unfold the phone and place the mark on the other screen too.
 3. If Android says **App was denied access** or the switch is grayed out, go to **Settings > Apps >
    Side Key Mark > ⋮ > Allow restricted settings**, then try again. The app has a shortcut to that page.
-4. Tap **Place the mark**, drag the mark beside the side key, and tap **Done**. On a foldable, the app then asks you
-   to fold or unfold the phone and place the mark on the other screen too.
-5. Pick a style and color under **Mark style**.
-6. Tap **Test it** to try it with a real fingerprint prompt.
+
+You can change everything later on the main screen, or tap **See the walkthrough again**.
 
 ## Styles
 
@@ -111,7 +112,9 @@ installing the other.
 | `StylePicker` | The style previews and colors |
 | `Ui` | Shared type, cards and buttons, in light and dark |
 | `PlaceActivity` | Drag-to-place screen |
-| `MainActivity` | Setup, test prompt, options and log |
+| `OnboardingActivity` | The first-run walkthrough |
+| `MainActivity` | Setup, options and log |
+| `TestPrompt` | Opens a real fingerprint prompt |
 | `Store` | Saved positions, settings and the log |
 
 `PromptTracker` and `Geometry` use no Android classes, so `test/LogicTest.java` runs on any computer.

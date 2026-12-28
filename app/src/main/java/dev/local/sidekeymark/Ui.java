@@ -1,10 +1,15 @@
 package dev.local.sidekeymark;
 
+import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.net.Uri;
+import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -113,6 +118,32 @@ final class Ui {
         t.setPadding(px(14), px(8), px(14), px(8));
         tappable(t, main ? shape(R.color.brand, 10, 0) : null, 10, l);
         return t;
+    }
+
+    /** Android 13 and later refuse accessibility access to apps from outside the Play Store at first. */
+    View blockedHelp() {
+        LinearLayout box = column();
+        box.setBackground(shape(R.color.neutral, 10, 0));
+        box.setPadding(px(14), px(12), px(14), px(4));
+        box.addView(text("If Android says access was denied", 15, 600, R.color.ink));
+        box.addView(text("Android blocks this for apps from outside the Play Store until you allow it:\n"
+                + "1. Open the app settings below\n2. Tap ⋮ at the top right, then Allow restricted settings\n"
+                + "3. Come back and turn on the service", 15, 400, R.color.muted), wide(4));
+        box.addView(button("Open app settings", false, new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                c.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", c.getPackageName(), null)));
+            }
+        }), wide(4));
+        return box;
+    }
+
+    /** Dark clock and gesture bar on a light page. */
+    void lightBars(Activity a) {
+        boolean night = (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+        a.getWindow().getDecorView().setSystemUiVisibility(night ? 0
+                : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | 0x10); // 0x10: light navigation bar, API 26
     }
 
     LinearLayout.LayoutParams wide(float top) {
