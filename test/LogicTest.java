@@ -18,6 +18,18 @@ public class LogicTest {
             float[] s = Geometry.snap(g[0] + g[2] / 2f, g[1] + g[3] / 2f, r, W, H);
             ok(s[0] == Geometry.RIGHT && Math.abs(s[1] - .3f) < .001, "snap " + r);
         }
+        int[] edges = {Geometry.RIGHT, Geometry.TOP, Geometry.LEFT, Geometry.BOTTOM};
+        for (int r = 0; r < 4; r++) ok(Geometry.screenEdge(Geometry.RIGHT, r) == edges[r], "edge " + r);
+        // Every mark length must point at the same spot, even when a corner pushes the mark along.
+        for (int e = 0; e < 4; e++) for (int r = 0; r < 4; r++) for (float f = 0; f <= 1; f += .125f) {
+            int[] k = Geometry.rect(e, f, r, W, H, 72, 8);
+            int[] g = Geometry.layout(e, f, r, W, H, 220, 56, 72);
+            boolean side = g[4] == Geometry.LEFT || g[4] == Geometry.RIGHT;
+            ok(side ? g[1] + g[5] == k[1] + 36 : g[0] + g[5] == k[0] + 36, "anchor " + e + r + f);
+            ok(g[4] == Geometry.LEFT ? g[0] == 0 : g[4] == Geometry.TOP ? g[1] == 0
+                    : g[4] == Geometry.RIGHT ? g[0] + g[2] == (r % 2 == 1 ? H : W)
+                    : g[1] + g[3] == (r % 2 == 1 ? W : H), "touches edge " + e + r + f);
+        }
         ok(PromptTracker.matches("com.android.systemui", "", "BiometricPrompt", ""), "aosp");
         ok(PromptTracker.matches("com.samsung.android.biometrics.app.setting", "", "", ""), "samsung");
         ok(PromptTracker.matches("com.bank", "android.app.AlertDialog", "", "[Use your fingerprint]"), "own dialog");

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#0D0F13</color>
+    <color name="card">#15181E</color>
+    <color name="ink">#ECEDF0</color>
+    <color name="muted">#8F95A3</color>
+    <color name="border">#272B34</color>
+    <color name="track">#2C313B</color>
+    <color name="neutral">#252932</color>
+    <color name="link">#8DB9FF</color>
+    <color name="good">#3DD68C</color>
+    <color name="good_bg">#112E1F</color>
+    <color name="good_fg">#62E3A3</color>
+    <color name="watch_bg">#36221A</color>
+    <color name="watch_fg">#FFB78C</color>
+</resources>

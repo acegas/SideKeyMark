@@ -59,5 +59,20 @@ final class Geometry {
         return new int[]{left, top, mw, mh};
     }
 
+    /** Which edge of the screen, as it is held now, a natural edge has become. */
+    static int screenEdge(int edge, int rotation) { return (edge - rotation + 4) % 4; }
+
+    /**
+     * Like rect(), plus {screen edge, distance along the mark to the key's center}. A long mark near
+     * a corner is pushed along by the clamp, so the key is not always at its middle.
+     */
+    static int[] layout(int edge, float fraction, int rotation, int w, int h, int length, int thick, int key) {
+        int[] r = rect(edge, fraction, rotation, w, h, length, thick);
+        int[] k = rect(edge, fraction, rotation, w, h, key, thick);
+        int now = screenEdge(edge, rotation);
+        int along = now == LEFT || now == RIGHT ? 1 : 0;
+        return new int[]{r[0], r[1], r[2], r[3], now, k[along] + key / 2 - r[along]};
+    }
+
     private static int clamp(int v, int max) { return Math.max(0, Math.min(max, v)); }
 }
